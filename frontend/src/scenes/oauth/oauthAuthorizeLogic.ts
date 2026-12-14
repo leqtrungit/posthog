@@ -414,6 +414,9 @@ export interface oauthAuthorizeLogicActions {
     submitOauthAuthorizationSuccess: (oauthAuthorization: OAuthAuthorizationFormValues) => {
         oauthAuthorization: OAuthAuthorizationFormValues
     }
+    switchAccount: () => {
+        value: true
+    }
     touchOauthAuthorizationField: (key: string) => {
         key: string
     }
@@ -513,6 +516,7 @@ export const oauthAuthorizeLogic = kea<oauthAuthorizeLogicType>([
         continueAfterReauthentication: true,
         showSetupStep: true,
         leaveSetupStep: (exit: OAuthSetupStepExit) => ({ exit }),
+        switchAccount: true,
     }),
     loaders({
         allTeams: [
@@ -584,6 +588,11 @@ export const oauthAuthorizeLogic = kea<oauthAuthorizeLogicType>([
             } else {
                 actions.setReauthenticationDismissed(true)
             }
+        },
+        switchAccount: () => {
+            // Log out and come back to this same authorize URL after the next sign-in, so someone
+            // signed in to the wrong account can switch without restarting the flow in the app.
+            userLogic.actions.logout(true)
         },
         continueAfterReauthentication: () => {
             // The authorize URL holds the whole request. Loading it again with a recent sign-in lets the

@@ -144,6 +144,7 @@ export const OAuthAuthorize = (): JSX.Element => {
         setOauthAuthorizationValue,
         setScopeAccess,
         setScopeGroupAccess,
+        switchAccount,
     } = useActions(oauthAuthorizeLogic)
 
     const { isReadOnly: isImpersonationReadOnly, isImpersonated } = useValues(impersonationNoticeLogic)
@@ -340,6 +341,17 @@ export const OAuthAuthorize = (): JSX.Element => {
                                 .map((part) => ` · ${part}`)
                                 .join('')}
                         </span>
+                        {/* Logging out of an impersonated session ends the impersonation instead of
+                            reaching the login page, so the switch is only offered to real sessions. */}
+                        {!isImpersonated && (
+                            <Link
+                                className="shrink-0"
+                                onClick={() => switchAccount()}
+                                data-attr="oauth-authorize-switch-account"
+                            >
+                                Not you?
+                            </Link>
+                        )}
                     </div>
                 )}
             </div>

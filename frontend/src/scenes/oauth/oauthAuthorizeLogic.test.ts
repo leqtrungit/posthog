@@ -790,6 +790,32 @@ describe('oauthAuthorizeLogic', () => {
         })
     })
 
+    describe('switching account', () => {
+        afterEach(() => {
+            jest.restoreAllMocks()
+        })
+
+        it('logs out and returns to the same authorize request after the next sign-in', () => {
+            const search = '?client_id=abc&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback&state=xyz&scope=openid'
+            window.history.replaceState({}, '', `/oauth/authorize/${search}`)
+            let submitted: { action: string; next: string | null } | null = null
+            const submit = jest
+                .spyOn(HTMLFormElement.prototype, 'submit')
+                .mockImplementation(function (this: HTMLFormElement) {
+                    submitted = {
+                        action: this.getAttribute('action') ?? '',
+                        next: this.querySelector<HTMLInputElement>('input[name="next"]')?.value ?? null,
+                    }
+                    this.remove()
+                })
+
+            logic.actions.switchAccount()
+
+            expect(submit).toHaveBeenCalledTimes(1)
+            expect(submitted).toEqual({ action: '/logout', next: `/oauth/authorize/${search}` })
+        })
+    })
+
     describe('describeOAuthError', () => {
         it('names the parameter that the serializer rejected', () => {
             expect(describeOAuthError({ state: ['Not a valid string.'] })).toBe(
